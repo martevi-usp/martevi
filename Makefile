@@ -1,4 +1,4 @@
-.PHONY: up down build logs backend-shell frontend-shell test test-docker lint clean submodules-update
+.PHONY: up down build logs backend-shell frontend-shell test coverage test-docker lint clean submodules-update
 
 up: ## start backend + frontend (dev, with reload/HMR)
 	docker compose up --build
@@ -21,6 +21,10 @@ frontend-shell: ## shell into the running frontend container
 test: ## run backend + frontend test/lint suites locally (no docker)
 	cd backend/src && pytest -q
 	cd frontend && npm run lint && npx tsc -b --noEmit
+
+coverage: ## run backend + frontend tests and generate coverage reports
+	cd backend/src && pytest --cov=martevi --cov-report=term-missing --cov-report=html:htmlcov --cov-report=xml:coverage.xml && rm -f htmlcov/.gitignore
+	cd frontend && npm run coverage
 
 submodules-update: ## pull backend/ and frontend/ each to their latest main
 	git submodule update --init --remote --merge
